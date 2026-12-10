@@ -1581,13 +1581,21 @@ def cmd_retire(c: Ctx, a: argparse.Namespace, actor: str = "user") -> int:
             _refuse_shared_root(c, row, str(host), str(root), retiring, bool(a.prune))
         checked.append((row, hb, host, root, targets))
     worktree = _worktree_target(c, a.batch) if a.batch and not a.prune else None
-    # The archive step: every named list is on the head node before any rm runs.
-    for row, hb, host, root, targets in checked:
-        for name in (a.collect.split(",") if a.collect and root else []):
+    # The archive step: every named list is on the head node before any rm runs, also the lists of the other runs on
+    # a tree that goes, such as the P&R run whose tree a power run reused.
+    runs = c.db.runs() if a.collect else []
+    keep = {r["run_id"]: r for row, hb, host, root, targets in checked if root and a.collect
+            for r in [row, *(r for r in runs if r.get("root") == root and (r.get("host") or "") == host)]}
+    for row in keep.values():
+        for name in a.collect.split(","):
             res = collect.collect_on_request(project, c.ssh, c.db, row, name, a.dry_run)
-            print(f"{row['run_id']}: collect {name}: {res.files} files{dry}")
-            if res.failures:
-                raise Refuse(f"{row['run_id']}: collect {name}: {res.failures[0]}; nothing removed")
+            absent = f", {res.missing} not on the host" if res.missing else ""
+            print(f"{row['run_id']}: collect {name}: {res.files} files{absent}{dry}")
+            # A path that the tree never wrote holds nothing to keep, as in the watcher.
+            if len(res.failures) > res.missing:
+                why = next((f for f in res.failures if "No such file or directory" not in f or "NFS" in f),
+                           res.failures[0])
+                raise Refuse(f"{row['run_id']}: collect {name}: {why}; nothing removed")
             if not a.dry_run:
                 c.db.add_event(actor, row["run_id"], "collect", f"{name}: {res.files} files")
     failed, done = 0, []
@@ -2730,7 +2738,11 @@ def _parser() -> argparse.ArgumentParser:
 
         --collect NAME,... first copies the named collect_on_request lists of
         every run into data/results/<run id>/, and removes nothing when one copy
-        failed.
+        failed. It copies the lists of every other run on a tree that goes too,
+        such as the P&R run whose tree a power run reused. A list of a stage
+        that the run did not run, or a path that the tree never wrote, has
+        nothing to copy. Of a run without a heartbeat, such as an import, the
+        stages that wrote the tree are unknown, so such a list is refused.
 
         retire refuses a run whose driver is alive, a live run that has no
         heartbeat yet and started less than dead_s ago, a tree that another

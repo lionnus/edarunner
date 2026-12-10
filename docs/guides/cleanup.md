@@ -114,10 +114,16 @@ edr retire --batch sweep2 --collect netlist,power_inputs --why "project done"
 
 The dry run prints the file count of every list and every `rm -rf`
 target. The real run copies first and deletes nothing when a copy
-failed, so a tree is gone only once its files are on the head node. The
-`artifacts` table records every copied file with its class, `always` or
-the name of the list. `edr continue <handle> --collect <name>` copies a
-list without a retire.
+failed, so a tree is gone only once its files are on the head node. It
+copies the lists of every other run on a tree that goes too, such as
+the P&R run whose tree a power run reused. A list of a stage that the
+run did not run, or a path that the tree never wrote, such as the
+netlist of a run that stopped before export, has nothing to copy and
+does not stop the retire. Of a run without a heartbeat, such as an
+import, the stages that wrote the tree are unknown, so such a list
+stops it. The `artifacts` table records every copied file with its
+class, `always` or the name of the list. `edr continue <handle>
+--collect <name>` copies a list without a retire.
 
 ## Rerun from the archive
 

@@ -127,9 +127,18 @@ def collect_on_request(
     """Copy the `collect_on_request` list `name` of every stage; the artifact class is `name`."""
     spec = load_spec(project, run)
     c = _Copier(project, ssh, db, run, {}, dry_run, spec_task_dirs(spec, str(run.get("root") or "")), spec.get("vars"))
+    if not any(name in s.collect_on_request for s in project.stages.values()):
+        c.result.failures.append(f"no stage has collect_on_request.{name}")
     if c.result.failures:
         return c.result
-    c.copy_all(_on_request_paths(project, c, spec, run, name), name)
+    paths = _on_request_paths(project, c, spec, run, name)
+    # Without a heartbeat, as for an import, the spec does not say which stages wrote the tree; a launched run that
+    # failed before its first stage, such as FAILED:submit, wrote nothing.
+    phase = str(run.get("phase") or "")
+    never_ran = phase.startswith("FAILED:") and phase[7:] not in project.stages and run.get("state") != "imported"
+    if not paths and not c.result.failures and not _heartbeat_path(project, run).is_file() and not never_ran:
+        c.result.failures.append(f"{run.get('run_id')} has no heartbeat to place collect_on_request.{name} in its tree")
+    c.copy_all(paths, name)
     return c.result
 
 
@@ -146,22 +155,26 @@ def restore_on_request(
                 spec_task_dirs(spec, str(run.get("root") or "")), {**(job_vars or {}), **spec.get("vars", {})})
     if c.result.failures:
         return c.result
-    for entry in dict.fromkeys(_on_request_paths(project, c, spec, run, name)):
+    paths = _on_request_paths(project, c, spec, run, name)
+    if not paths and not c.result.failures:
+        c.result.failures.append(f"no stage that {run.get('run_id')} ran has collect_on_request.{name}")
+    for entry in dict.fromkeys(paths):
         c.push(entry)
     return c.result
+
+
+def _heartbeat_path(project: Project, run: dict) -> Path:
+    return project.state_dir / str(run.get("batch") or "") / f"{run.get('run_id')}.json"
 
 
 def _on_request_paths(project: Project, c: _Copier, spec: dict, run: dict, name: str) -> list[str]:
     """The rendered `collect_on_request.<name>` entries of the stages the spec ran, for the tasks of the heartbeat
     that started."""
-    heartbeat = load_json(project.state_dir / str(run.get("batch") or "") / f"{run.get('run_id')}.json")
+    heartbeat = load_json(_heartbeat_path(project, run))
     tasks = [k for k, phase in task_phases(heartbeat).items() if phase not in ("held", "skipped")]
     only = spec_stages(spec)
-    paths = [p for stage in project.stages.values() if only is None or stage.name in only
-             for p in c.render(stage, stage.collect_on_request.get(name, []), tasks)]
-    if not paths and not c.result.failures:
-        c.result.failures.append(f"no stage has collect_on_request.{name}")
-    return paths
+    return [p for stage in project.stages.values() if only is None or stage.name in only
+            for p in c.render(stage, stage.collect_on_request.get(name, []), tasks)]
 
 
 class _Copier:
@@ -239,7 +252,9 @@ class _Copier:
             Path(dest).mkdir(parents=True, exist_ok=True)
         remote = self.host != "local"
         rc, out, err = self._rsync(f"{self.host}:{shlex.quote(src)}" if remote else src, dest, remote)
-        if rc in _SSH_RC and self.project.site.nfs_export:
+        # Only the host can say that a source is not there; a wrong export path says the same.
+        host_said = not (rc in _SSH_RC and self.project.site.nfs_export)
+        if not host_said:
             try:
                 export = render(self.project.site.nfs_export, self.values)
                 rc, out, err = self._rsync(posixpath.join(export, entry), dest, False)
@@ -247,8 +262,9 @@ class _Copier:
                 err = str(e)
         if rc != 0:
             first = err.strip().splitlines()[:1]
-            self.result.failures.append(f"{entry}: rsync rc {rc}: {first[0] if first else ''}")
-            self.result.missing += rc == 23 and "No such file or directory" in err
+            via = "" if host_said else f" over the NFS export, {self.host} did not answer,"
+            self.result.failures.append(f"{entry}: rsync{via} rc {rc}: {first[0] if first else ''}")
+            self.result.missing += host_said and rc == 23 and "No such file or directory" in err
         for line in out.splitlines():
             code, size, name = line.split(" ", 2)
             if code[1:2] == "f":
