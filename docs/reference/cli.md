@@ -12,7 +12,7 @@ Run your flow on the hosts, watch the runs, keep them in one project database an
 |---|---|
 | `--json` | print the result as JSON |
 | `-P, --project NAME` | the registered project NAME, from any directory |
-| `--version` | print the version and exit |
+| `--version` | print the version and the commit it was installed from, and exit |
 
 edr finds edr.toml in the current directory or a parent, so it works from
 anywhere below the project. Without one it refuses. -P NAME, or the

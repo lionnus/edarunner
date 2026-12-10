@@ -613,7 +613,7 @@ def cmd_brief(c: Ctx, a: argparse.Namespace) -> int:
         data = brief.run_data(c, row, c.backend.file_host(row))
         c.emit(brief.run_text(data), data)
         return Exit.DONE
-    data = brief.project_data(c, _tool_rows(c))
+    data = {**brief.project_data(c, _tool_rows(c)), "upgrade": _upgrade()}
     c.emit(brief.project_text(data), data)
     return Exit.DONE
 
@@ -1158,6 +1158,8 @@ def cmd_check(c: Ctx, a: argparse.Namespace) -> int:
         warnings.append(f"{db_path} is on a network filesystem ({fs}); journal_mode DELETE, not WAL")
     names = board.handles(c.db.runs())
     warnings += [analysis.clash_text(x, names) for x in analysis.field_clashes(c.db.task_fields())]
+    if line := _upgrade():
+        warnings.append(line)
     text = Text("\n").join([*(Text.assemble(("warning", "yellow"), f": {w}") for w in warnings), text])
     c.emit(text, {"problems": problems, "warnings": warnings, "hosts": hosts, "batches": [b.batch for b in batches]})
     return Exit.REFUSED if problems else Exit.DONE
@@ -2020,7 +2022,8 @@ def _parser() -> argparse.ArgumentParser:
         """))
     p.add_argument("--json", action="store_true", help="print the result as JSON")
     p.add_argument("-P", "--project", metavar="NAME", help="the registered project NAME, from any directory")
-    p.add_argument("--version", action="version", version=f"edr {__version__}", help="print the version and exit")
+    p.add_argument("--version", action="version", version=f"edr {__version__} {_install()[1][:7]}".rstrip(),
+                   help="print the version and the commit it was installed from, and exit")
     p.set_defaults(dry_run=False)
     sub = p.add_subparsers(dest="command", metavar="command", required=True)
 
@@ -2842,6 +2845,28 @@ def _forward(c: Ctx, argv: list[str]) -> int | None:
         print(f"edr: ssh {site.head} failed; edr runs this command on the head node {site.head}, which opens the "
               "database", file=sys.stderr)
     return code
+
+
+def _install() -> tuple[str, str]:
+    """The url and commit that edr was installed from; the commit is empty unless it came from git."""
+    d = serve.direct_url()
+    return d.get("url", ""), d.get("vcs_info", {}).get("commit_id", "")
+
+
+def _upgrade() -> str:
+    """The upgrade commands when the installed commit is not the head of main; empty when it is or git cannot tell."""
+    url, commit = _install()
+    if not commit:
+        return ""
+    try:
+        heads = subprocess.run(["git", "ls-remote", url, "refs/heads/main"], capture_output=True, text=True, timeout=10,
+                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).stdout.split()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if not heads or heads[0] == commit:
+        return ""
+    return (f"edr runs {commit[:7]} and main is at {heads[0][:7]}; upgrade with uv tool install --force git+{url}@main, "
+            "then systemctl --user restart edr-serve on the head node")
 
 
 def _deadline(a: argparse.Namespace, buf: io.StringIO) -> threading.Timer | None:

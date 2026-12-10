@@ -15,7 +15,7 @@ from pathlib import Path
 
 from helpers_cli import edr
 
-from edarunner import checkout, cli, config, home, launch
+from edarunner import __version__, checkout, cli, config, home, launch
 from edarunner.hosts import HostProbe, Ssh
 
 
@@ -37,6 +37,21 @@ def test_a_read_command_that_hangs_exits_4_with_a_traceback(tmp_path: Path) -> N
     assert r.returncode == 4 and json.loads(r.stdout)["code"] == 4
     assert "edr: projects still runs after 1 s" in r.stderr and "in <lambda>" in r.stderr
     assert cli._deadline(argparse.Namespace(command="status", watch=True, json=False), io.StringIO()) is None
+
+
+def test_version_brief_and_check_name_the_upgrade_while_main_is_ahead(demo: Path, capsys, monkeypatch) -> None:
+    main = "b" * 40
+    run = subprocess.run
+    monkeypatch.setattr(cli, "_install", lambda: ("https://github.com/lionnus/edarunner", "a" * 40))
+    monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, f"{main}\trefs/heads/main\n")
+                        if cmd[:2] == ["git", "ls-remote"] else run(cmd, **kw))
+    assert edr(capsys, "--version")[1] == f"edr {__version__} aaaaaaa\n"
+    line = ("edr runs aaaaaaa and main is at bbbbbbb; upgrade with uv tool install --force "
+            "git+https://github.com/lionnus/edarunner@main, then systemctl --user restart edr-serve on the head node")
+    assert json.loads(edr(capsys, "--json", "brief")[1])["data"]["upgrade"] == line
+    assert line in json.loads(edr(capsys, "--json", "check")[1])["data"]["warnings"]
+    main = "a" * 40
+    assert cli._upgrade() == ""
 
 
 def test_read_verbs_create_no_database(demo: Path, capsys) -> None:
