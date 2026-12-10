@@ -1114,7 +1114,11 @@ now.
 
 --collect NAME,... first copies the named collect_on_request lists of
 every run into data/results/&lt;run id&gt;/, and removes nothing when one copy
-failed.
+failed. It copies the lists of every other run on a tree that goes too,
+such as the P&amp;R run whose tree a power run reused. A list of a stage
+that the run did not run, or a path that the tree never wrote, has
+nothing to copy. Of a run without a heartbeat, such as an import, the
+stages that wrote the tree are unknown, so such a list is refused.
 
 retire refuses a run whose driver is alive, a live run that has no
 heartbeat yet and started less than dead_s ago, a tree that another
