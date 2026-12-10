@@ -1660,6 +1660,62 @@ def test_retire_collects_the_named_lists_first(demo: Path, capsys) -> None:
         assert [e["kind"] for e in db.events(run_id=a) if e["actor"] == "user"] == ["collect", "collect", "retire"]
 
 
+def test_retire_skips_a_list_path_that_the_tree_never_wrote(demo: Path, capsys) -> None:
+    a = seed(demo, "a", "done")
+    root = Path(config.load_project(demo).site.scratch[0]) / getpass.getuser() / "edr" / "demo" / a
+    with_vars(demo, a)
+    watch_once(demo)
+    shutil.rmtree(root / "out")
+    code, out, err = edr(capsys, "retire", "a@demo", "--collect", "netlist", "--why", "x")
+    assert code == 0, err
+    assert "collect netlist: 0 files, 1 not on the host" in out and not root.exists()
+
+
+def test_retire_keeps_the_lists_of_every_run_on_the_tree_it_removes(demo: Path, capsys) -> None:
+    a = seed(demo, "a", "done")
+    with_vars(demo, a)
+    b = f"{DATE}_b_nodw_demo_gabc1234"
+    with Database(demo / "data" / "edr.db") as db:
+        row = db.run(a)
+        db.upsert_run({"run_id": b, "batch": "demo", "label": "b_nodw", "config": "demo", "host": row["host"],
+                       "root": row["root"], "source": "abc1234", "phase": "done", "state": "done"})
+    (bdir(demo) / f"{b}.spec.json").write_text(json.dumps({"stages": [{"name": "power"}]}))
+    (bdir(demo) / f"{b}.json").write_text(json.dumps({**json.loads((bdir(demo) / f"{a}.json").read_text()), "run_id": b}))
+    watch_once(demo)
+    code, out, err = edr(capsys, "retire", b, "--collect", "netlist", "--why", "x")
+    assert code == 0, err
+    assert f"{a}: collect netlist: 1 files" in out and not Path(row["root"]).exists()
+    assert (demo / "data" / "results" / a / "out" / "11" / "netlist.v").is_file()
+
+
+def test_retire_refuses_a_list_it_cannot_place_in_a_run_without_a_heartbeat(demo: Path, capsys) -> None:
+    a = seed(demo, "a", "done")
+    root = Path(config.load_project(demo).site.scratch[0]) / getpass.getuser() / "edr" / "demo" / a
+    (bdir(demo) / f"{a}.json").unlink()
+    (bdir(demo) / f"{a}.spec.json").write_text(json.dumps({"stages": [{"name": "power"}], "vars": {"netlist_stage": "11"}}))
+    (demo / "data" / "results" / a / "log").mkdir(parents=True)
+    code, _, err = edr(capsys, "retire", "a@demo", "--collect", "netlist", "--why", "x")
+    assert code == 1 and "has no heartbeat" in err and "nothing removed" in err and root.is_dir()
+    for phase, state in (("FAILED:power", "imported"), ("FAILED:power", "failed")):
+        with Database(demo / "data" / "edr.db") as db:
+            db.upsert_run({"run_id": a, "phase": phase, "state": state})
+        code, _, err = edr(capsys, "retire", "a@demo", "--collect", "netlist", "--why", "x")
+        assert code == 1 and "has no heartbeat" in err and root.is_dir()
+    with Database(demo / "data" / "edr.db") as db:
+        db.upsert_run({"run_id": a, "phase": "FAILED:submit", "state": "failed"})
+    code, _, err = edr(capsys, "retire", "a@demo", "--collect", "netlist", "--why", "x")
+    assert code == 0, err
+
+
+def test_retire_copies_nothing_of_a_list_whose_stage_the_run_did_not_run(demo: Path, capsys) -> None:
+    a = seed(demo, "a", "done")
+    (bdir(demo) / f"{a}.spec.json").write_text(json.dumps({"stages": [{"name": "synth"}], "vars": {"netlist_stage": "11"}}))
+    watch_once(demo)
+    code, out, err = edr(capsys, "retire", "a@demo", "--collect", "netlist", "--why", "x")
+    assert code == 0, err
+    assert "collect netlist: 0 files" in out
+
+
 def test_retire_refuses_a_young_run_without_a_heartbeat(demo: Path, capsys) -> None:
     n = seed(demo, "n", None, started=int(time.time()))  # the demo dead_s is 90 s
     (bdir(demo) / f"{n}.json").unlink()
