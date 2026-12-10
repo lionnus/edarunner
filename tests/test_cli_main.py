@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
+import io
 import json
 import os
 import shutil
 import socket
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,6 +28,15 @@ def test_main_reports_an_unhandled_exception(capsys, caplog, monkeypatch) -> Non
     assert code == 1 and json.loads(out)["code"] == 1
     assert "edr: \"runs: unknown columns ['x']\"" in err
     assert caplog.records[-1].exc_info is not None
+
+
+def test_a_read_command_that_hangs_exits_4_with_a_traceback(tmp_path: Path) -> None:
+    hang = "import sys, time\nfrom edarunner import cli\ncli.cmd_projects = lambda c, a: time.sleep(60)\nsys.exit(cli.main())"
+    r = subprocess.run([sys.executable, "-c", hang, "--json", "projects"], capture_output=True, text=True, timeout=60,
+                       cwd=tmp_path, env={**os.environ, "EDR_DEADLINE_S": "1"})
+    assert r.returncode == 4 and json.loads(r.stdout)["code"] == 4
+    assert "edr: projects still runs after 1 s" in r.stderr and "in <lambda>" in r.stderr
+    assert cli._deadline(argparse.Namespace(command="status", watch=True, json=False), io.StringIO()) is None
 
 
 def test_read_verbs_create_no_database(demo: Path, capsys) -> None:

@@ -34,7 +34,8 @@ Read `code` first: 0 means done, 1 means a guard refused or the input was
 bad, 2 means there was nothing to do, and 3 means some hosts failed. On
 `launch`, 2 means every job was already launched; on `stop`, 3 means the
 driver is still alive and `--now` is the next step; on `wait`, 4 means
-the timeout ran out. Act on `data`, and quote `output` when you report.
+the timeout ran out, and on any other read command that it hung past
+`EDR_DEADLINE_S`. Act on `data`, and quote `output` when you report.
 `docs/reference/cli.md` lists every command.
 
 To wait for a batch, launch it, run `edr wait --batch <batch>` from a
