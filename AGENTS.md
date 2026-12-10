@@ -44,6 +44,9 @@ It gives each value at its step of record with its verdict;
 `edr metrics --source <source>` gives every row. On a host other than
 the head node, edr runs each command there over ssh when the site sets
 `head`. Retry when ssh drops: `until edr -P <name> wait --batch <batch>; [ $? -ne 255 ]; do sleep 60; done`.
+Never write your own wait loop over `status`, `ps` or `pgrep`: `wait`
+also ends on `stopped` and `killed`, and `pgrep -f` matches the shell of
+the loop itself, so such a loop never ends.
 
 ## Triage
 
