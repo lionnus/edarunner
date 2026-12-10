@@ -1,0 +1,206 @@
+﻿2026-12-10T16:17:29.2100787Z Current runner version: '2.338.2'
+2026-12-10T16:17:29.2127157Z ##[group]Runner Image Provisioner
+2026-12-10T16:17:29.2128119Z Hosted Compute Agent
+2026-12-10T16:17:29.2128761Z Version: 20261111.635
+2026-12-10T16:17:29.2129441Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T16:17:29.2130230Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T16:17:29.2130911Z Worker ID: {492949d6-5a42-465d-8999-2923a24cbcf1}
+2026-12-10T16:17:29.2131899Z Region: northcentralus
+2026-12-10T16:17:29.2132486Z Cloud: Azure
+2026-12-10T16:17:29.2133010Z ##[endgroup]
+2026-12-10T16:17:29.2134572Z ##[group]Operating System
+2026-12-10T16:17:29.2135232Z Ubuntu
+2026-12-10T16:17:29.2135820Z 26.04.1
+2026-12-10T16:17:29.2136386Z LTS
+2026-12-10T16:17:29.2136889Z ##[endgroup]
+2026-12-10T16:17:29.2137546Z ##[group]Runner Image
+2026-12-10T16:17:29.2138144Z Image: ubuntu-26.04
+2026-12-10T16:17:29.2138746Z Version: 20261129.15.1
+2026-12-10T16:17:29.2140019Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-10T16:17:29.2142447Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-10T16:17:29.2143470Z ##[endgroup]
+2026-12-10T16:17:29.2144623Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T16:17:29.2146730Z Contents: read
+2026-12-10T16:17:29.2147449Z Metadata: read
+2026-12-10T16:17:29.2148017Z ##[endgroup]
+2026-12-10T16:17:29.2150216Z Secret source: Actions
+2026-12-10T16:17:29.2151606Z Cache mode: write
+2026-12-10T16:17:29.2152423Z Prepare workflow directory
+2026-12-10T16:17:29.2610361Z Prepare all required actions
+2026-12-10T16:17:29.2690566Z Getting action download info
+2026-12-10T16:17:29.6044991Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-10T16:17:29.7099150Z Download action repository 'astral-sh/setup-uv@v6' (SHA:d0cc045d04ccac9d8b7881df0226f9e82c39688e)
+2026-12-10T16:17:30.2491673Z Complete job name: docs
+2026-12-10T16:17:30.3472888Z ##[group]Run actions/checkout@v4
+2026-12-10T16:17:30.3474009Z with:
+2026-12-10T16:17:30.3474521Z   repository: lionnus/edarunner
+2026-12-10T16:17:30.3478480Z   token: ***
+2026-12-10T16:17:30.3478958Z   ssh-strict: true
+2026-12-10T16:17:30.3479431Z   ssh-user: git
+2026-12-10T16:17:30.3479913Z   persist-credentials: true
+2026-12-10T16:17:30.3480438Z   clean: true
+2026-12-10T16:17:30.3480925Z   sparse-checkout-cone-mode: true
+2026-12-10T16:17:30.3481661Z   fetch-depth: 1
+2026-12-10T16:17:30.3482137Z   fetch-tags: false
+2026-12-10T16:17:30.3482619Z   show-progress: true
+2026-12-10T16:17:30.3483110Z   lfs: false
+2026-12-10T16:17:30.3483553Z   submodules: false
+2026-12-10T16:17:30.3484043Z   set-safe-directory: true
+2026-12-10T16:17:30.3484597Z   allow-unsafe-pr-checkout: false
+2026-12-10T16:17:30.3485495Z ##[endgroup]
+2026-12-10T16:17:30.6575565Z Syncing repository: lionnus/edarunner
+2026-12-10T16:17:30.6579176Z ##[group]Getting Git version info
+2026-12-10T16:17:30.6581308Z Working directory is '/home/runner/work/edarunner/edarunner'
+2026-12-10T16:17:30.6584006Z [command]/usr/bin/git version
+2026-12-10T16:17:30.6585428Z git version 2.56.1
+2026-12-10T16:17:30.6590999Z ##[endgroup]
+2026-12-10T16:17:30.6606471Z Temporarily overriding HOME='/home/runner/work/_temp/09ce74ee-00dc-4d4e-9d44-0128063d15ea' before making global git config changes
+2026-12-10T16:17:30.6610729Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T16:17:30.6616858Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/edarunner/edarunner
+2026-12-10T16:17:30.6701317Z Deleting the contents of '/home/runner/work/edarunner/edarunner'
+2026-12-10T16:17:30.6709077Z ##[group]Initializing the repository
+2026-12-10T16:17:30.6716787Z [command]/usr/bin/git init /home/runner/work/edarunner/edarunner
+2026-12-10T16:17:30.6970225Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T16:17:30.6974620Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T16:17:30.6978079Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T16:17:30.6980853Z hint: call:
+2026-12-10T16:17:30.6982642Z hint:
+2026-12-10T16:17:30.6984718Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T16:17:30.6987198Z hint:
+2026-12-10T16:17:30.6989589Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T16:17:30.6993638Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T16:17:30.6996840Z hint:
+2026-12-10T16:17:30.6998523Z hint: 	git branch -m <name>
+2026-12-10T16:17:30.7000742Z hint:
+2026-12-10T16:17:30.7004115Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T16:17:30.7008431Z Initialized empty Git repository in /home/runner/work/edarunner/edarunner/.git/
+2026-12-10T16:17:30.7017069Z [command]/usr/bin/git remote add origin https://github.com/lionnus/edarunner
+2026-12-10T16:17:30.7104865Z ##[endgroup]
+2026-12-10T16:17:30.7112417Z ##[group]Disabling automatic garbage collection
+2026-12-10T16:17:30.7115246Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T16:17:30.7157271Z ##[endgroup]
+2026-12-10T16:17:30.7160524Z ##[group]Setting up auth
+2026-12-10T16:17:30.7164536Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T16:17:30.7218284Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T16:17:30.7832923Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T16:17:30.7880395Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T16:17:30.8175254Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T16:17:30.8215113Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T16:17:30.8534650Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T16:17:30.8579029Z ##[endgroup]
+2026-12-10T16:17:30.8582285Z ##[group]Fetching the repository
+2026-12-10T16:17:30.8593863Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +59579d8774650baabb8f5240164ed9682e0a8726:refs/remotes/origin/main
+2026-12-10T16:17:31.1704414Z From https://github.com/lionnus/edarunner
+2026-12-10T16:17:31.1707508Z  * [new ref]         59579d8774650baabb8f5240164ed9682e0a8726 -> origin/main
+2026-12-10T16:17:31.1714907Z ##[endgroup]
+2026-12-10T16:17:31.1718205Z ##[group]Determining the checkout info
+2026-12-10T16:17:31.1722015Z ##[endgroup]
+2026-12-10T16:17:31.1724611Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T16:17:31.1789305Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T16:17:31.1825985Z ##[group]Checking out the ref
+2026-12-10T16:17:31.1831236Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-10T16:17:31.2033773Z Switched to a new branch 'main'
+2026-12-10T16:17:31.2039706Z branch 'main' set up to track 'origin/main'.
+2026-12-10T16:17:31.2047880Z ##[endgroup]
+2026-12-10T16:17:31.2099499Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T16:17:31.2128555Z 59579d8774650baabb8f5240164ed9682e0a8726
+2026-12-10T16:17:31.2631880Z ##[group]Run astral-sh/setup-uv@v6
+2026-12-10T16:17:31.2633269Z with:
+2026-12-10T16:17:31.2634232Z   python-version: 3.11
+2026-12-10T16:17:31.2635403Z   activate-environment: false
+2026-12-10T16:17:31.2636910Z   working-directory: /home/runner/work/edarunner/edarunner
+2026-12-10T16:17:31.2638486Z   server-url: https://github.com
+2026-12-10T16:17:31.2648324Z   github-token: ***
+2026-12-10T16:17:31.2649384Z   enable-cache: auto
+2026-12-10T16:17:31.2652333Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-10T16:17:31.2655072Z   restore-cache: true
+2026-12-10T16:17:31.2656125Z   save-cache: true
+2026-12-10T16:17:31.2657295Z   prune-cache: true
+2026-12-10T16:17:31.2658360Z   ignore-nothing-to-cache: false
+2026-12-10T16:17:31.2659667Z   ignore-empty-workdir: false
+2026-12-10T16:17:31.2660906Z   add-problem-matchers: true
+2026-12-10T16:17:31.2662161Z ##[endgroup]
+2026-12-10T16:17:31.4784551Z (node:2378) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T16:17:31.4788055Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T16:17:31.4938350Z Trying to find version for uv in: /home/runner/work/edarunner/edarunner/uv.toml
+2026-12-10T16:17:31.4941921Z Could not find file: /home/runner/work/edarunner/edarunner/uv.toml
+2026-12-10T16:17:31.4945396Z Trying to find version for uv in: /home/runner/work/edarunner/edarunner/pyproject.toml
+2026-12-10T16:17:31.4970778Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+2026-12-10T16:17:31.4974350Z Getting latest version from GitHub API...
+2026-12-10T16:17:31.9299305Z manifest-file not provided, reading from local file.
+2026-12-10T16:17:31.9303723Z manifest-file does not contain version 0.13.14, arch x86_64, platform unknown-linux-gnu. Falling back to GitHub releases.
+2026-12-10T16:17:31.9307701Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-10T16:17:32.2586850Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/b3eeb70c-6157-4500-a67a-2d971d144b37 -f /home/runner/work/_temp/683ef00e-2bb5-4ab7-ba6a-980b0f938ba4
+2026-12-10T16:17:32.4919484Z Added /home/runner/.local/bin to the path
+2026-12-10T16:17:32.4923926Z Added /opt/hostedtoolcache/uv/0.13.14/x86_64 to the path
+2026-12-10T16:17:32.4926565Z Set UV_PYTHON to 3.11
+2026-12-10T16:17:32.4953392Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2026-12-10T16:17:32.4955621Z Successfully installed uv version 0.13.14
+2026-12-10T16:17:32.4963743Z Searching files using cache dependency glob: /home/runner/work/edarunner/edarunner/**/*requirements*.txt,/home/runner/work/edarunner/edarunner/**/*requirements*.in,/home/runner/work/edarunner/edarunner/**/*constraints*.txt,/home/runner/work/edarunner/edarunner/**/*constraints*.in,/home/runner/work/edarunner/edarunner/**/pyproject.toml,/home/runner/work/edarunner/edarunner/**/uv.lock,/home/runner/work/edarunner/edarunner/**/*.py.lock
+2026-12-10T16:17:32.5162888Z /home/runner/work/edarunner/edarunner/pyproject.toml
+2026-12-10T16:17:32.5335909Z Found 1 files to hash.
+2026-12-10T16:17:32.5425786Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:32.6502339Z Cache hit for: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:32.6627451Z (node:2378) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T16:17:33.1679647Z Received 12772508 of 12772508 (100.0%), 31.2 MBs/sec
+2026-12-10T16:17:33.1681510Z Cache Size: ~12 MB (12772508 B)
+2026-12-10T16:17:33.1716380Z [command]/usr/bin/tar -xf /home/runner/work/_temp/345149c8-88c8-46df-ae9e-e76a67f320bc/cache.tzst -P -C /home/runner/work/edarunner/edarunner --use-compress-program unzstd
+2026-12-10T16:17:33.2458419Z Cache restored successfully
+2026-12-10T16:17:33.2470620Z uv cache restored from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:33.2713562Z ##[group]Run uv sync
+2026-12-10T16:17:33.2713911Z [36;1muv sync[0m
+2026-12-10T16:17:33.2754076Z shell: /usr/bin/bash -e {0}
+2026-12-10T16:17:33.2754398Z env:
+2026-12-10T16:17:33.2754632Z   UV_PYTHON: 3.11
+2026-12-10T16:17:33.2754936Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-10T16:17:33.2755295Z ##[endgroup]
+2026-12-10T16:17:33.4264170Z Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.4MiB)
+2026-12-10T16:17:34.0790612Z  Downloaded cpython-3.11.18-linux-x86_64-gnu (download)
+2026-12-10T16:17:34.2099324Z Using CPython 3.11.18
+2026-12-10T16:17:34.2099817Z Creating virtual environment at: .venv
+2026-12-10T16:17:34.3362749Z Resolved 130 packages in 123ms
+2026-12-10T16:17:34.3429638Z    Building edarunner @ file:///home/runner/work/edarunner/edarunner
+2026-12-10T16:17:34.3517423Z Downloading pygments (1.2MiB)
+2026-12-10T16:17:34.4102447Z  Downloaded pygments
+2026-12-10T16:17:34.9033076Z       Built edarunner @ file:///home/runner/work/edarunner/edarunner
+2026-12-10T16:17:34.9044412Z Prepared 5 packages in 562ms
+2026-12-10T16:17:34.9133033Z Installed 5 packages in 8ms
+2026-12-10T16:17:34.9133923Z  + edarunner==0.1.0 (from file:///home/runner/work/edarunner/edarunner)
+2026-12-10T16:17:34.9134740Z  + markdown-it-py==4.3.0
+2026-12-10T16:17:34.9135231Z  + mdurl==0.1.2
+2026-12-10T16:17:34.9135817Z  + pygments==2.21.0
+2026-12-10T16:17:34.9136236Z  + rich==15.0.0
+2026-12-10T16:17:34.9302525Z ##[group]Run uv run tools/gen_docs.py --check
+2026-12-10T16:17:34.9303001Z [36;1muv run tools/gen_docs.py --check[0m
+2026-12-10T16:17:34.9335514Z shell: /usr/bin/bash -e {0}
+2026-12-10T16:17:34.9335800Z env:
+2026-12-10T16:17:34.9336017Z   UV_PYTHON: 3.11
+2026-12-10T16:17:34.9336311Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-10T16:17:34.9336651Z ##[endgroup]
+2026-12-10T16:17:35.5651775Z Post job cleanup.
+2026-12-10T16:17:35.6981462Z Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c, not saving cache.
+2026-12-10T16:17:35.6983794Z (node:2445) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T16:17:35.6985383Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T16:17:35.7154848Z Post job cleanup.
+2026-12-10T16:17:35.8035118Z [command]/usr/bin/git version
+2026-12-10T16:17:35.8084570Z git version 2.56.1
+2026-12-10T16:17:35.8127943Z Temporarily overriding HOME='/home/runner/work/_temp/e35a12c2-c9fc-477a-9740-6a1e13bfbd46' before making global git config changes
+2026-12-10T16:17:35.8129510Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T16:17:35.8134770Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/edarunner/edarunner
+2026-12-10T16:17:35.8181408Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T16:17:35.8222675Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T16:17:35.8573449Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T16:17:35.8602066Z http.https://github.com/.extraheader
+2026-12-10T16:17:35.8616239Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-10T16:17:35.8668836Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T16:17:35.9165451Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T16:17:35.9203780Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T16:17:35.9706875Z Cleaning up orphan processes
+2026-12-10T16:17:36.0133245Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

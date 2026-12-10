@@ -1,0 +1,279 @@
+﻿2026-12-10T16:17:28.7973759Z Current runner version: '2.338.2'
+2026-12-10T16:17:28.8009382Z ##[group]Runner Image Provisioner
+2026-12-10T16:17:28.8010750Z Hosted Compute Agent
+2026-12-10T16:17:28.8011794Z Version: 20261111.635
+2026-12-10T16:17:28.8013054Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T16:17:28.8014408Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T16:17:28.8015552Z Worker ID: {4a1c0d21-fb2c-4449-a173-e395e0b88f71}
+2026-12-10T16:17:28.8016795Z Region: eastus
+2026-12-10T16:17:28.8017858Z Cloud: Azure
+2026-12-10T16:17:28.8018852Z ##[endgroup]
+2026-12-10T16:17:28.8021327Z ##[group]Operating System
+2026-12-10T16:17:28.8022619Z Ubuntu
+2026-12-10T16:17:28.8023652Z 26.04.1
+2026-12-10T16:17:28.8024686Z LTS
+2026-12-10T16:17:28.8025636Z ##[endgroup]
+2026-12-10T16:17:28.8026788Z ##[group]Runner Image
+2026-12-10T16:17:28.8027890Z Image: ubuntu-26.04
+2026-12-10T16:17:28.8029398Z Version: 20261129.15.1
+2026-12-10T16:17:28.8031835Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-10T16:17:28.8034977Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-10T16:17:28.8036724Z ##[endgroup]
+2026-12-10T16:17:28.8038830Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T16:17:28.8041758Z Contents: read
+2026-12-10T16:17:28.8042967Z Metadata: read
+2026-12-10T16:17:28.8044179Z ##[endgroup]
+2026-12-10T16:17:28.8047218Z Secret source: Actions
+2026-12-10T16:17:28.8048862Z Cache mode: write
+2026-12-10T16:17:28.8050511Z Prepare workflow directory
+2026-12-10T16:17:28.8694188Z Prepare all required actions
+2026-12-10T16:17:28.8766644Z Getting action download info
+2026-12-10T16:17:29.1396850Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-10T16:17:29.2363849Z Download action repository 'astral-sh/setup-uv@v6' (SHA:d0cc045d04ccac9d8b7881df0226f9e82c39688e)
+2026-12-10T16:17:29.5394363Z Complete job name: driver
+2026-12-10T16:17:29.6009928Z ##[group]Checking docker version
+2026-12-10T16:17:29.6023056Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-10T16:17:29.7187023Z '1.54'
+2026-12-10T16:17:29.7202911Z Docker daemon API version: '1.54'
+2026-12-10T16:17:29.7203692Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-10T16:17:29.7384092Z '1.54'
+2026-12-10T16:17:29.7400443Z Docker client API version: '1.54'
+2026-12-10T16:17:29.7405725Z ##[endgroup]
+2026-12-10T16:17:29.7408671Z ##[group]Clean up resources from previous jobs
+2026-12-10T16:17:29.7414569Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=74c543"
+2026-12-10T16:17:29.7579388Z ##[command]/usr/bin/docker network prune --force --filter "label=74c543"
+2026-12-10T16:17:29.7770865Z ##[endgroup]
+2026-12-10T16:17:29.7771407Z ##[group]Create local container network
+2026-12-10T16:17:29.7781025Z ##[command]/usr/bin/docker network create --label 74c543 github_network_12b7f3abf6c04520bbf91920b975c170
+2026-12-10T16:17:29.8307237Z e74bf0a7a483a62d142280157376ed478643d2aaf851917aa9372e4024546f3b
+2026-12-10T16:17:29.8350628Z ##[endgroup]
+2026-12-10T16:17:29.8373975Z ##[group]Starting job container
+2026-12-10T16:17:29.8397431Z ##[command]/usr/bin/docker pull python:3.6
+2026-12-10T16:17:30.1043665Z 3.6: Pulling from library/python
+2026-12-10T16:17:30.2068505Z 0e29546d541c: Pulling fs layer
+2026-12-10T16:17:30.2074051Z cb5b7ae36172: Pulling fs layer
+2026-12-10T16:17:30.2074936Z 6494e4811622: Pulling fs layer
+2026-12-10T16:17:30.2075712Z c4f42be2be53: Pulling fs layer
+2026-12-10T16:17:30.2076305Z 6f9f74896dfa: Pulling fs layer
+2026-12-10T16:17:30.2076861Z 9fddfdc56334: Pulling fs layer
+2026-12-10T16:17:30.2077401Z 9b829c73b52b: Pulling fs layer
+2026-12-10T16:17:30.2078086Z 404f02044bac: Pulling fs layer
+2026-12-10T16:17:30.2079191Z 5e3b1213efc5: Pulling fs layer
+2026-12-10T16:17:30.2617700Z 404f02044bac: Download complete
+2026-12-10T16:17:30.3631856Z c4f42be2be53: Download complete
+2026-12-10T16:17:30.3640816Z 9b829c73b52b: Download complete
+2026-12-10T16:17:30.3646808Z 5e3b1213efc5: Download complete
+2026-12-10T16:17:30.4593501Z cb5b7ae36172: Download complete
+2026-12-10T16:17:30.4597830Z 9fddfdc56334: Download complete
+2026-12-10T16:17:30.6597850Z 0e29546d541c: Download complete
+2026-12-10T16:17:30.6598693Z 6494e4811622: Download complete
+2026-12-10T16:17:31.3597230Z 6f9f74896dfa: Download complete
+2026-12-10T16:17:32.0686197Z 0e29546d541c: Pull complete
+2026-12-10T16:17:32.2618229Z 9b829c73b52b: Pull complete
+2026-12-10T16:17:32.3642788Z cb5b7ae36172: Pull complete
+2026-12-10T16:17:33.5667018Z 6494e4811622: Pull complete
+2026-12-10T16:17:36.9666439Z 6f9f74896dfa: Pull complete
+2026-12-10T16:17:37.0642196Z 5e3b1213efc5: Pull complete
+2026-12-10T16:17:37.3594488Z 404f02044bac: Pull complete
+2026-12-10T16:17:37.3640748Z 9fddfdc56334: Pull complete
+2026-12-10T16:17:37.4588328Z c4f42be2be53: Pull complete
+2026-12-10T16:17:37.4641478Z Digest: sha256:f8652afaf88c25f0d22354d547d892591067aa4026a7fa9a6819df9f300af6fc
+2026-12-10T16:17:37.4645614Z Status: Downloaded newer image for python:3.6
+2026-12-10T16:17:37.4654261Z docker.io/library/python:3.6
+2026-12-10T16:17:37.4780345Z ##[command]/usr/bin/docker create --name 913e799224554aed9e46b1d932d7a186_python36_7ec159 --label 74c543 --workdir /__w/edarunner/edarunner --network github_network_12b7f3abf6c04520bbf91920b975c170 --init -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" python:3.6 "-f" "/dev/null"
+2026-12-10T16:17:39.7113053Z 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:17:39.7140379Z ##[command]/usr/bin/docker start 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:17:39.9164044Z 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:17:39.9198949Z ##[command]/usr/bin/docker ps --all --filter id=97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-10T16:17:39.9430505Z 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 Up Less than a second
+2026-12-10T16:17:39.9452893Z ##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:17:39.9590883Z HOME=/github/home
+2026-12-10T16:17:39.9591315Z GITHUB_ACTIONS=true
+2026-12-10T16:17:39.9591659Z CI=true
+2026-12-10T16:17:39.9592031Z PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+2026-12-10T16:17:39.9592725Z LANG=C.UTF-8
+2026-12-10T16:17:39.9592986Z GPG_KEY=0D96DF4D4110E5C43FBFB17F2D347EA6AA65421D
+2026-12-10T16:17:39.9593340Z PYTHON_VERSION=3.6.15
+2026-12-10T16:17:39.9593614Z PYTHON_PIP_VERSION=21.2.4
+2026-12-10T16:17:39.9593871Z PYTHON_SETUPTOOLS_VERSION=57.5.0
+2026-12-10T16:17:39.9594581Z PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/3cb8888cc2869620f57d5d2da64da38f516078c7/public/get-pip.py
+2026-12-10T16:17:39.9595334Z PYTHON_GET_PIP_SHA256=c518250e91a70d7b20cceb15272209a4ded2a0c263ae5776f129e0d9b5674309
+2026-12-10T16:17:39.9616827Z ##[endgroup]
+2026-12-10T16:17:39.9626274Z ##[group]Waiting for all services to be ready
+2026-12-10T16:17:39.9627983Z ##[endgroup]
+2026-12-10T16:17:39.9933937Z ##[group]Run actions/checkout@v4
+2026-12-10T16:17:39.9934765Z with:
+2026-12-10T16:17:39.9935092Z   repository: lionnus/edarunner
+2026-12-10T16:17:39.9937620Z   token: ***
+2026-12-10T16:17:39.9937950Z   ssh-strict: true
+2026-12-10T16:17:39.9938255Z   ssh-user: git
+2026-12-10T16:17:39.9938611Z   persist-credentials: true
+2026-12-10T16:17:39.9938938Z   clean: true
+2026-12-10T16:17:39.9939266Z   sparse-checkout-cone-mode: true
+2026-12-10T16:17:39.9939696Z   fetch-depth: 1
+2026-12-10T16:17:39.9940234Z   fetch-tags: false
+2026-12-10T16:17:39.9940620Z   show-progress: true
+2026-12-10T16:17:39.9940963Z   lfs: false
+2026-12-10T16:17:39.9941224Z   submodules: false
+2026-12-10T16:17:39.9941581Z   set-safe-directory: true
+2026-12-10T16:17:39.9941993Z   allow-unsafe-pr-checkout: false
+2026-12-10T16:17:39.9942880Z env:
+2026-12-10T16:17:39.9943240Z   EDR_DRIVER_PYTHON: /usr/local/bin/python3.6
+2026-12-10T16:17:39.9943663Z ##[endgroup]
+2026-12-10T16:17:40.0007715Z ##[command]/usr/bin/docker exec  97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 sh -c "cat /etc/*release | grep ^ID"
+2026-12-10T16:17:40.4009643Z Syncing repository: lionnus/edarunner
+2026-12-10T16:17:40.4010970Z ##[group]Getting Git version info
+2026-12-10T16:17:40.4011349Z Working directory is '/__w/edarunner/edarunner'
+2026-12-10T16:17:40.4012365Z [command]/usr/bin/git version
+2026-12-10T16:17:40.4027076Z git version 2.30.2
+2026-12-10T16:17:40.4052121Z ##[endgroup]
+2026-12-10T16:17:40.4071870Z Temporarily overriding HOME='/__w/_temp/b45da4ac-da9a-4ee2-b3b7-b22295714748' before making global git config changes
+2026-12-10T16:17:40.4073586Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T16:17:40.4078132Z [command]/usr/bin/git config --global --add safe.directory /__w/edarunner/edarunner
+2026-12-10T16:17:40.4119448Z Deleting the contents of '/__w/edarunner/edarunner'
+2026-12-10T16:17:40.4122984Z ##[group]Initializing the repository
+2026-12-10T16:17:40.4128201Z [command]/usr/bin/git init /__w/edarunner/edarunner
+2026-12-10T16:17:40.4177210Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T16:17:40.4193458Z hint: is subject to change. To configure the initial branch name to use in all
+2026-12-10T16:17:40.4194497Z hint: of your new repositories, which will suppress this warning, call:
+2026-12-10T16:17:40.4195246Z hint: 
+2026-12-10T16:17:40.4195722Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T16:17:40.4196234Z hint: 
+2026-12-10T16:17:40.4196811Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T16:17:40.4197785Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T16:17:40.4198528Z hint: 
+2026-12-10T16:17:40.4198894Z hint: 	git branch -m <name>
+2026-12-10T16:17:40.4199577Z Initialized empty Git repository in /__w/edarunner/edarunner/.git/
+2026-12-10T16:17:40.4201065Z [command]/usr/bin/git remote add origin https://github.com/lionnus/edarunner
+2026-12-10T16:17:40.4241485Z ##[endgroup]
+2026-12-10T16:17:40.4242137Z ##[group]Disabling automatic garbage collection
+2026-12-10T16:17:40.4244404Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T16:17:40.4279894Z ##[endgroup]
+2026-12-10T16:17:40.4280855Z ##[group]Setting up auth
+2026-12-10T16:17:40.4287142Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T16:17:40.4320891Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T16:17:40.4655414Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T16:17:40.4705015Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T16:17:40.5003264Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T16:17:40.5057108Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T16:17:40.5350126Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T16:17:40.5398449Z ##[endgroup]
+2026-12-10T16:17:40.5398894Z ##[group]Fetching the repository
+2026-12-10T16:17:40.5410986Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +59579d8774650baabb8f5240164ed9682e0a8726:refs/remotes/origin/main
+2026-12-10T16:17:40.7601860Z From https://github.com/lionnus/edarunner
+2026-12-10T16:17:40.7603130Z  * [new ref]         59579d8774650baabb8f5240164ed9682e0a8726 -> origin/main
+2026-12-10T16:17:40.7635275Z ##[endgroup]
+2026-12-10T16:17:40.7636033Z ##[group]Determining the checkout info
+2026-12-10T16:17:40.7636805Z ##[endgroup]
+2026-12-10T16:17:40.7642853Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T16:17:40.7693393Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T16:17:40.7733444Z ##[group]Checking out the ref
+2026-12-10T16:17:40.7737999Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-10T16:17:40.7928921Z Switched to a new branch 'main'
+2026-12-10T16:17:40.7929531Z Branch 'main' set up to track remote branch 'main' from 'origin'.
+2026-12-10T16:17:40.7935674Z ##[endgroup]
+2026-12-10T16:17:40.7984732Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T16:17:40.8018710Z 59579d8774650baabb8f5240164ed9682e0a8726
+2026-12-10T16:17:40.8320135Z ##[group]Run astral-sh/setup-uv@v6
+2026-12-10T16:17:40.8320423Z with:
+2026-12-10T16:17:40.8320620Z   python-version: 3.11
+2026-12-10T16:17:40.8320857Z   activate-environment: false
+2026-12-10T16:17:40.8321174Z   working-directory: /home/runner/work/edarunner/edarunner
+2026-12-10T16:17:40.8321521Z   server-url: https://github.com
+2026-12-10T16:17:40.8323995Z   github-token: ***
+2026-12-10T16:17:40.8324214Z   enable-cache: auto
+2026-12-10T16:17:40.8324783Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-10T16:17:40.8325396Z   restore-cache: true
+2026-12-10T16:17:40.8325604Z   save-cache: true
+2026-12-10T16:17:40.8325805Z   prune-cache: true
+2026-12-10T16:17:40.8326021Z   ignore-nothing-to-cache: false
+2026-12-10T16:17:40.8326296Z   ignore-empty-workdir: false
+2026-12-10T16:17:40.8326545Z   add-problem-matchers: true
+2026-12-10T16:17:40.8326767Z env:
+2026-12-10T16:17:40.8327010Z   EDR_DRIVER_PYTHON: /usr/local/bin/python3.6
+2026-12-10T16:17:40.8327291Z ##[endgroup]
+2026-12-10T16:17:40.8335483Z ##[command]/usr/bin/docker exec  97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 sh -c "cat /etc/*release | grep ^ID"
+2026-12-10T16:17:41.1345783Z (node:147) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T16:17:41.1347034Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T16:17:41.1518978Z Trying to find version for uv in: /__w/edarunner/edarunner/uv.toml
+2026-12-10T16:17:41.1519851Z Could not find file: /__w/edarunner/edarunner/uv.toml
+2026-12-10T16:17:41.1520770Z Trying to find version for uv in: /__w/edarunner/edarunner/pyproject.toml
+2026-12-10T16:17:41.1558754Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+2026-12-10T16:17:41.1565234Z Getting latest version from GitHub API...
+2026-12-10T16:17:41.4697217Z manifest-file not provided, reading from local file.
+2026-12-10T16:17:41.4745284Z manifest-file does not contain version 0.13.14, arch x86_64, platform unknown-linux-gnu. Falling back to GitHub releases.
+2026-12-10T16:17:41.4747608Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-10T16:17:41.7201706Z [command]/bin/tar xz --warning=no-unknown-keyword --overwrite -C /__w/_temp/9e1abd57-217c-4aad-9315-27dbb7151cab -f /__w/_temp/8fddf936-d607-49bb-9825-537fd2ee2db7
+2026-12-10T16:17:42.0280774Z Added /github/home/.local/bin to the path
+2026-12-10T16:17:42.0285318Z Added /__t/uv/0.13.14/x86_64 to the path
+2026-12-10T16:17:42.0286547Z Set UV_PYTHON to 3.11
+2026-12-10T16:17:42.0314634Z Set UV_CACHE_DIR to /__w/_temp/setup-uv-cache
+2026-12-10T16:17:42.0315269Z Successfully installed uv version 0.13.14
+2026-12-10T16:17:42.0317978Z Searching files using cache dependency glob: /__w/edarunner/edarunner/**/*requirements*.txt,/__w/edarunner/edarunner/**/*requirements*.in,/__w/edarunner/edarunner/**/*constraints*.txt,/__w/edarunner/edarunner/**/*constraints*.in,/__w/edarunner/edarunner/**/pyproject.toml,/__w/edarunner/edarunner/**/uv.lock,/__w/edarunner/edarunner/**/*.py.lock
+2026-12-10T16:17:42.0566413Z /__w/edarunner/edarunner/pyproject.toml
+2026-12-10T16:17:42.0728144Z Found 1 files to hash.
+2026-12-10T16:17:42.0798550Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:42.1362328Z Cache hit for: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:42.1474432Z (node:147) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T16:17:42.3944944Z Received 13595221 of 13595221 (100.0%), 64.5 MBs/sec
+2026-12-10T16:17:42.3945662Z Cache Size: ~13 MB (13595221 B)
+2026-12-10T16:17:42.3966827Z [command]/bin/tar -xf /__w/_temp/0afc7fb8-5dc2-4d47-b04f-f898d5a95a9c/cache.tgz -P -C /__w/edarunner/edarunner -z
+2026-12-10T16:17:42.6319152Z Cache restored successfully
+2026-12-10T16:17:42.6331429Z uv cache restored from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c
+2026-12-10T16:17:42.6527665Z ##[group]Run uv run --with pytest pytest tests/test_driver.py -q
+2026-12-10T16:17:42.6528236Z [36;1muv run --with pytest pytest tests/test_driver.py -q[0m
+2026-12-10T16:17:42.6531731Z shell: sh -e {0}
+2026-12-10T16:17:42.6531958Z env:
+2026-12-10T16:17:42.6532187Z   EDR_DRIVER_PYTHON: /usr/local/bin/python3.6
+2026-12-10T16:17:42.6532923Z   UV_PYTHON: 3.11
+2026-12-10T16:17:42.6533193Z   UV_CACHE_DIR: /__w/_temp/setup-uv-cache
+2026-12-10T16:17:42.6533478Z ##[endgroup]
+2026-12-10T16:17:43.2445161Z Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.4MiB)
+2026-12-10T16:17:43.9820604Z  Downloaded cpython-3.11.18-linux-x86_64-gnu (download)
+2026-12-10T16:17:44.1139225Z Using CPython 3.11.18
+2026-12-10T16:17:44.1139829Z Creating virtual environment at: .venv
+2026-12-10T16:17:44.2605848Z    Building edarunner @ file:///__w/edarunner/edarunner
+2026-12-10T16:17:44.2707520Z Downloading pygments (1.2MiB)
+2026-12-10T16:17:44.3106463Z  Downloaded pygments
+2026-12-10T16:17:44.8064533Z       Built edarunner @ file:///__w/edarunner/edarunner
+2026-12-10T16:17:44.8106864Z warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+2026-12-10T16:17:44.8108034Z          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+2026-12-10T16:17:44.8108985Z          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+2026-12-10T16:17:44.8700800Z Installed 5 packages in 62ms
+2026-12-10T16:17:44.9069429Z Installed 5 packages in 11ms
+2026-12-10T16:19:57.0989499Z .........................................                                [100%]
+2026-12-10T16:19:57.1640625Z Post job cleanup.
+2026-12-10T16:19:57.1648691Z ##[command]/usr/bin/docker exec  97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 sh -c "cat /etc/*release | grep ^ID"
+2026-12-10T16:19:57.4047210Z Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-3.11-pruned-044701a153ce06763fe87ec373769ba3b42b5811059a5ab62dbc609d1cbfc27c, not saving cache.
+2026-12-10T16:19:57.4049061Z (node:931) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T16:19:57.4050173Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T16:19:57.4234073Z Post job cleanup.
+2026-12-10T16:19:57.4241456Z ##[command]/usr/bin/docker exec  97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523 sh -c "cat /etc/*release | grep ^ID"
+2026-12-10T16:19:57.6273541Z [command]/usr/bin/git version
+2026-12-10T16:19:57.6290925Z git version 2.30.2
+2026-12-10T16:19:57.6338076Z Temporarily overriding HOME='/__w/_temp/b47de31d-65fd-45ad-a220-926fd03e7158' before making global git config changes
+2026-12-10T16:19:57.6339654Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T16:19:57.6353328Z [command]/usr/bin/git config --global --add safe.directory /__w/edarunner/edarunner
+2026-12-10T16:19:57.6390571Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T16:19:57.6432693Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T16:19:57.6752362Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T16:19:57.6793748Z http.https://github.com/.extraheader
+2026-12-10T16:19:57.6796466Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-10T16:19:57.6844234Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T16:19:57.7169184Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T16:19:57.7226405Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T16:19:57.7794098Z Stop and remove container: 913e799224554aed9e46b1d932d7a186_python36_7ec159
+2026-12-10T16:19:57.7798542Z ##[command]/usr/bin/docker rm --force 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:19:57.9462241Z 97601846a095ac011cec0a6d70faf9cd61f80eeeee6d1936965b8689aac95523
+2026-12-10T16:19:57.9495870Z Remove container network: github_network_12b7f3abf6c04520bbf91920b975c170
+2026-12-10T16:19:57.9500564Z ##[command]/usr/bin/docker network rm github_network_12b7f3abf6c04520bbf91920b975c170
+2026-12-10T16:19:58.0216978Z github_network_12b7f3abf6c04520bbf91920b975c170
+2026-12-10T16:19:58.0293040Z Cleaning up orphan processes
+2026-12-10T16:19:58.0732909Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
