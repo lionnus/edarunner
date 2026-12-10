@@ -151,6 +151,18 @@ step counts as passed once `step_runs` holds a later step of the run;
 metric definition, `edr extract` reads the collected files again;
 [results.md](results.md#extract-again) shows it.
 
+### An edr command hangs
+
+A read command such as `edr projects` or `edr status` gives up after
+`EDR_DEADLINE_S` seconds, 300 by default, with exit 4 and a traceback of
+the call it waited in. The usual cause is a read on NFS: a read of a
+file that a process on another host holds locked blocks in the kernel
+until the lock goes, and `ps -o stat,wchan -p <pid>` shows the state `D`.
+edr reads the pid of a watcher from `watch.pid` and never reads the
+locked `watch.lock`, so a traceback that ends in such a read means an
+old edr. `edr --version` names the commit that runs, and `edr brief` and
+`edr check` name the upgrade when it is not the head of main.
+
 ## Resume a run that died
 
 A stage with a `resume` command can continue from a step. `{checkpoint}`

@@ -87,6 +87,10 @@ when ssh drops, which exits 255:
 until edr -P myflow wait --batch b1; [ $? -ne 255 ]; do sleep 60; done
 ```
 
+A loop of its own over `edr status`, `ps` or `pgrep` is no substitute:
+it misses a run that ends `stopped` or `killed`, and `pgrep -f` matches
+the shell of the loop itself, so the loop never ends.
+
 ## Report to the phone
 
 `edr notify` sends a message through every alert channel of the project,

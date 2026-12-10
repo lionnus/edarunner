@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import argparse
+import io
 import json
 import os
 import shutil
 import socket
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
 from helpers_cli import edr
 
-from edarunner import checkout, cli, config, home, launch
+from edarunner import __version__, checkout, cli, config, home, launch
 from edarunner.hosts import HostProbe, Ssh
 
 
@@ -25,6 +28,30 @@ def test_main_reports_an_unhandled_exception(capsys, caplog, monkeypatch) -> Non
     assert code == 1 and json.loads(out)["code"] == 1
     assert "edr: \"runs: unknown columns ['x']\"" in err
     assert caplog.records[-1].exc_info is not None
+
+
+def test_a_read_command_that_hangs_exits_4_with_a_traceback(tmp_path: Path) -> None:
+    hang = "import sys, time\nfrom edarunner import cli\ncli.cmd_projects = lambda c, a: time.sleep(60)\nsys.exit(cli.main())"
+    r = subprocess.run([sys.executable, "-c", hang, "--json", "projects"], capture_output=True, text=True, timeout=60,
+                       cwd=tmp_path, env={**os.environ, "EDR_DEADLINE_S": "1"})
+    assert r.returncode == 4 and json.loads(r.stdout)["code"] == 4
+    assert "edr: projects still runs after 1 s" in r.stderr and "in <lambda>" in r.stderr
+    assert cli._deadline(argparse.Namespace(command="status", watch=True, json=False), io.StringIO()) is None
+
+
+def test_version_brief_and_check_name_the_upgrade_while_main_is_ahead(demo: Path, capsys, monkeypatch) -> None:
+    main = "b" * 40
+    run = subprocess.run
+    monkeypatch.setattr(cli, "_install", lambda: ("https://github.com/lionnus/edarunner", "a" * 40))
+    monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, f"{main}\trefs/heads/main\n")
+                        if cmd[:2] == ["git", "ls-remote"] else run(cmd, **kw))
+    assert edr(capsys, "--version")[1] == f"edr {__version__} aaaaaaa\n"
+    line = ("edr runs aaaaaaa and main is at bbbbbbb; upgrade with uv tool install --force "
+            "git+https://github.com/lionnus/edarunner@main, then systemctl --user restart edr-serve on the head node")
+    assert json.loads(edr(capsys, "--json", "brief")[1])["data"]["upgrade"] == line
+    assert line in json.loads(edr(capsys, "--json", "check")[1])["data"]["warnings"]
+    main = "a" * 40
+    assert cli._upgrade() == ""
 
 
 def test_read_verbs_create_no_database(demo: Path, capsys) -> None:
@@ -122,6 +149,8 @@ def test_the_head_and_init_run_here_and_a_failed_ssh_names_the_head(demo: Path, 
     assert edr(capsys, "status")[0] == 0 and not log.exists()
     monkeypatch.setattr(socket, "gethostname", lambda: "host1")
     assert edr(capsys, "init", "--site", str(demo), "--dry-run")[0] in (0, 1) and not log.exists()
+    code, out, _ = edr(capsys, "serve", "--check")
+    assert code == 1 and "no serve.json" in out and not log.exists()
 
 
 def test_a_locked_database_on_a_network_filesystem_names_the_head(demo: Path, capsys, monkeypatch) -> None:

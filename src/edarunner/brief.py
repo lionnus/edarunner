@@ -231,6 +231,8 @@ def project_text(d: Row, now: float | None = None) -> str:
     """The project briefing as Markdown."""
     now = now or time.time()
     out = [f"# {d['project']}", ""]
+    if d["upgrade"]:
+        out += [d["upgrade"] + ".", ""]
     intro = f"This is the edarunner project `{d['project']}` in `{d['root']}`. Its flow comes from the git " \
             f"repository `{d['repo']}`."
     if not d["sources"]:

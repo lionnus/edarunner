@@ -12,7 +12,7 @@ Run your flow on the hosts, watch the runs, keep them in one project database an
 |---|---|
 | `--json` | print the result as JSON |
 | `-P, --project NAME` | the registered project NAME, from any directory |
-| `--version` | print the version and exit |
+| `--version` | print the version and the commit it was installed from, and exit |
 
 edr finds edr.toml in the current directory or a parent, so it works from
 anywhere below the project. Without one it refuses. -P NAME, or the
@@ -36,6 +36,10 @@ event, not even an empty database.
 
 --why &lt;text&gt; is required on stop and retire, and optional on import. The
 text goes into the events table together with the actor.
+
+A read command other than wait and status --watch exits 4 when it
+still runs after EDR_DEADLINE_S seconds, 300 by default; 0 turns the
+limit off.
 
 These commands never create data/edr.db: brief, check, compare, coverage,
 events, hosts, metrics, notify, plan, projects, runtime, status, tools,
@@ -70,6 +74,7 @@ handle, --batch or --host.
 | 1 | a guard refused, a config file is wrong, or the input is bad |
 | 2 | nothing to do |
 | 3 | a host did not answer, or a host command failed |
+| 4 | a read command ran past EDR_DEADLINE_S |
 | 130 | interrupted |
 
 A command below says where it refines a code.
