@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import csv
+import faulthandler
 import functools
 import io
 import json
@@ -24,6 +25,7 @@ import sqlite3
 import subprocess
 import sys
 import textwrap
+import threading
 import time
 from collections.abc import Iterator
 from dataclasses import asdict, replace
@@ -107,6 +109,8 @@ _READ_COMMANDS = frozenset({"brief", "status", "events", "hosts", "projects", "t
 _HERE = frozenset({"init", "track"})
 # These commands open the database read-only and never write to it.
 _READ_ONLY = frozenset({"events", "metrics", "compare", "runtime", "coverage", "wait"})
+# These commands exit 4 after EDR_DEADLINE_S, so a read that hangs on a network filesystem cannot hold a caller for days.
+_BOUNDED = _READ_COMMANDS - {"wait"}
 
 
 class Ctx:
@@ -609,7 +613,7 @@ def cmd_brief(c: Ctx, a: argparse.Namespace) -> int:
         data = brief.run_data(c, row, c.backend.file_host(row))
         c.emit(brief.run_text(data), data)
         return Exit.DONE
-    data = brief.project_data(c, _tool_rows(c))
+    data = {**brief.project_data(c, _tool_rows(c)), "upgrade": _upgrade()}
     c.emit(brief.project_text(data), data)
     return Exit.DONE
 
@@ -1154,6 +1158,8 @@ def cmd_check(c: Ctx, a: argparse.Namespace) -> int:
         warnings.append(f"{db_path} is on a network filesystem ({fs}); journal_mode DELETE, not WAL")
     names = board.handles(c.db.runs())
     warnings += [analysis.clash_text(x, names) for x in analysis.field_clashes(c.db.task_fields())]
+    if line := _upgrade():
+        warnings.append(line)
     text = Text("\n").join([*(Text.assemble(("warning", "yellow"), f": {w}") for w in warnings), text])
     c.emit(text, {"problems": problems, "warnings": warnings, "hosts": hosts, "batches": [b.batch for b in batches]})
     return Exit.REFUSED if problems else Exit.DONE
@@ -1935,6 +1941,7 @@ EXIT = {Exit.DONE: "done",
         Exit.REFUSED: "a guard refused, a config file is wrong, or the input is bad",
         Exit.NOTHING: "nothing to do",
         Exit.HOSTS: "a host did not answer, or a host command failed",
+        Exit.TIMEOUT: "a read command ran past EDR_DEADLINE_S",
         Exit.INTERRUPTED: "interrupted"}
 EXITS: dict[str, dict[Exit | int, str]] = {}  # command -> the codes it refines; `_parser` fills it
 HANDLE = "label@batch, label@source, a run id prefix, or #n from the last board"
@@ -1986,6 +1993,10 @@ def _parser() -> argparse.ArgumentParser:
         --why <text> is required on stop and retire, and optional on import. The
         text goes into the events table together with the actor.
 
+        A read command other than wait and status --watch exits 4 when it
+        still runs after EDR_DEADLINE_S seconds, 300 by default; 0 turns the
+        limit off.
+
         {_read_commands()}
 
         A table on a terminal has colour: a run is green while it runs, cyan when
@@ -2011,7 +2022,8 @@ def _parser() -> argparse.ArgumentParser:
         """))
     p.add_argument("--json", action="store_true", help="print the result as JSON")
     p.add_argument("-P", "--project", metavar="NAME", help="the registered project NAME, from any directory")
-    p.add_argument("--version", action="version", version=f"edr {__version__}", help="print the version and exit")
+    p.add_argument("--version", action="version", version=f"edr {__version__} {_install()[1][:7]}".rstrip(),
+                   help="print the version and the commit it was installed from, and exit")
     p.set_defaults(dry_run=False)
     sub = p.add_subparsers(dest="command", metavar="command", required=True)
 
@@ -2826,13 +2838,57 @@ def _forward(c: Ctx, argv: list[str]) -> int | None:
     cwd = Path(os.getcwd())
     # A project unknown here may sit on a disk of the head only; the head then enters its directory itself.
     wd = "" if root is None else f"cd {shlex.quote(str(cwd if root in (cwd, *cwd.parents) else root))} && "
-    env = [f"{k}={shlex.quote(os.environ[k])}" for k in ("EDR_PROJECT", "EDR_BATCH") if os.environ.get(k)]
+    env = [f"{k}={shlex.quote(os.environ[k])}" for k in ("EDR_PROJECT", "EDR_BATCH", "EDR_DEADLINE_S") if os.environ.get(k)]
     text = f"{wd}EDR_FORWARDED=1 {' '.join(env)} exec {shlex.join([os.path.abspath(sys.argv[0]), *argv])}"
     code = subprocess.run(["ssh", *site.ssh_options, site.head, "sh -c " + shlex.quote(text)]).returncode
     if code == 255:
         print(f"edr: ssh {site.head} failed; edr runs this command on the head node {site.head}, which opens the "
               "database", file=sys.stderr)
     return code
+
+
+def _install() -> tuple[str, str]:
+    """The url and commit that edr was installed from; the commit is empty unless it came from git."""
+    d = serve.direct_url()
+    return d.get("url", ""), d.get("vcs_info", {}).get("commit_id", "")
+
+
+def _upgrade() -> str:
+    """The upgrade commands when the installed commit is not the head of main; empty when it is or git cannot tell."""
+    url, commit = _install()
+    if not commit:
+        return ""
+    try:
+        heads = subprocess.run(["git", "ls-remote", url, "refs/heads/main"], capture_output=True, text=True, timeout=10,
+                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).stdout.split()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if not heads or heads[0] == commit:
+        return ""
+    return (f"edr runs {commit[:7]} and main is at {heads[0][:7]}; upgrade with uv tool install --force git+{url}@main, "
+            "then systemctl --user restart edr-serve on the head node")
+
+
+def _deadline(a: argparse.Namespace, buf: io.StringIO) -> threading.Timer | None:
+    """A timer that ends a read command with Exit.TIMEOUT after EDR_DEADLINE_S seconds."""
+    if a.command not in _BOUNDED or getattr(a, "watch", False):
+        return None
+    limit = float(os.environ.get("EDR_DEADLINE_S", 300))
+    if limit <= 0:
+        return None
+
+    def fire() -> None:
+        print(f"edr: {a.command} still runs after {limit:g} s; the traceback shows where it waits", file=sys.stderr,
+              flush=True)
+        faulthandler.dump_traceback(sys.__stderr__, all_threads=True)
+        if a.json:
+            print(json.dumps({"code": Exit.TIMEOUT, "data": {}, "output": buf.getvalue()}, indent=1), file=sys.__stdout__,
+                  flush=True)
+        os._exit(Exit.TIMEOUT)  # a thread blocked in a read cannot be interrupted, only the whole process ends
+
+    t = threading.Timer(limit, fire)
+    t.start()
+    return t
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2843,11 +2899,12 @@ def main(argv: list[str] | None = None) -> int:
         a = _parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else Exit.REFUSED
-    c, buf = Ctx(a), io.StringIO()
+    c, buf, timer = Ctx(a), io.StringIO(), None
     try:
         forwarded = _forward(c, argv)
         if forwarded is not None:
             return forwarded
+        timer = _deadline(a, buf)
         if os.environ.get("EDR_FORWARDED") and a.command not in _HERE:
             root, cwd = c.project_dir(), Path(os.getcwd())
             if root is not None and root not in (cwd, *cwd.parents):
@@ -2876,6 +2933,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"edr: {e}", file=sys.stderr)
         code = Exit.REFUSED
     finally:
+        if timer:
+            timer.cancel()
         c.close()
     if a.json:
         print(json.dumps({"code": code, "data": c.data, "output": buf.getvalue()}, indent=1, default=str))

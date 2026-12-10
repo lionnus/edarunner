@@ -32,8 +32,11 @@ with `no edr.toml in <dir> or above; run edr init`.
 ## Upgrade
 
 Install the new release over the old one with `uv tool install --force
-git+https://github.com/lionnus/edarunner`, then restart the supervisor
-with `systemctl --user restart edr-serve`.
+git+https://github.com/lionnus/edarunner@main`, then restart the supervisor
+with `systemctl --user restart edr-serve`. The runs go on: each driver
+runs its own copy on its host, and the supervisor starts the watchers
+again. `edr --version` names the commit that runs, and `edr brief` and
+`edr check` name these two commands when it is not the head of main.
 
 The project database `data/edr.db` carries a schema version in SQLite's
 `user_version`. Each `edr` expects one version and refuses a database of

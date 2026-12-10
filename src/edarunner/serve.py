@@ -256,13 +256,18 @@ def check(notifiers: list[Notifier], now: float | None = None) -> int:
     return 1
 
 
+def direct_url() -> dict[str, Any]:
+    """The direct_url.json of the installed edarunner, which names where it was installed from; empty from an index."""
+    try:
+        return json.loads(importlib.metadata.distribution("edarunner").read_text("direct_url.json") or "{}")
+    except importlib.metadata.PackageNotFoundError:
+        return {}
+
+
 def pinned() -> tuple[list[str], str, str]:
     """How to run a pinned copy: the command that installs one (none when this edarunner is no checkout),
     the `edr` that runs it, and a line that names it."""
-    try:
-        url = json.loads(importlib.metadata.distribution("edarunner").read_text("direct_url.json") or "{}")
-    except importlib.metadata.PackageNotFoundError:
-        url = {}
+    url = direct_url()
     if not (url.get("dir_info") or {}).get("editable"):
         # The edr that runs now: the first edr on PATH may be a checkout.
         exe = os.path.abspath(sys.argv[0]) if Path(sys.argv[0]).name == "edr" else shutil.which("edr") or sys.argv[0]
